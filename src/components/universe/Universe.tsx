@@ -246,6 +246,7 @@ function UniverseAnimated() {
         {/* Dica "Role para explorar" (sombra preta para ler sobre o planeta no mobile, QA S1) */}
         <div
           ref={hintRef}
+          data-intro-late
           aria-hidden="true"
           data-on="true"
           className="enter [--enter-delay:700ms] transition-opacity duration-700 data-[on=false]:opacity-0 absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 text-xs text-secondary text-shadow-hint"

@@ -41,6 +41,8 @@ export interface PlanetFrame {
   pointer: { x: number; y: number; nx: number; ny: number };
   hueBands: number;
   cellScale: number;
+  /** Chegada da abertura (0 a 1). */
+  arrival: number;
   /** Objetos do hero (só no hero da Home). */
   objects?: {
     isStatic: boolean;
@@ -150,7 +152,12 @@ function drawFrame(data: StarsFrame | PlanetFrame): number[] | undefined {
     frame.progress,
     frame.pointer,
     planetLight,
-    { hueBands: frame.hueBands, cellScale: frame.cellScale, dpr },
+    {
+      hueBands: frame.hueBands,
+      cellScale: frame.cellScale,
+      arrival: frame.arrival,
+      dpr,
+    },
   );
 
   if (!frame.objects) return;
@@ -159,6 +166,7 @@ function drawFrame(data: StarsFrame | PlanetFrame): number[] | undefined {
     height: frame.height,
     time: frame.time,
     progress: frame.progress,
+    arrival: frame.arrival,
     hueBands: frame.hueBands,
     dpr,
     ...frame.objects,

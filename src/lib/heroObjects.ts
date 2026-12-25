@@ -217,6 +217,8 @@ export interface HeroObjectsFrame {
   textBox: TextBox | null;
   hueBands: number;
   dpr?: number;
+  /** Chegada da abertura (0 a 1): os objetos só surgem no final dela. */
+  arrival: number;
 }
 
 /** Mensagens de ponteiro (coordenadas no canvas, tempo da página). */
@@ -617,7 +619,9 @@ export class HeroObjects {
   // ---------- Desenho ----------
 
   draw(ctx: Canvas2D, frame: HeroObjectsFrame, scene: PlanetScene) {
-    if (this.alpha <= 0.01) return;
+    // Na abertura, surgem só quando o planeta já está quase no lugar
+    const alpha = this.alpha * clamp((frame.arrival - 0.75) / 0.25);
+    if (alpha <= 0.01) return;
     const { time, isStatic } = frame;
     const t = isStatic ? 0 : time;
     const cw = scene.cellWidth;
@@ -696,7 +700,7 @@ export class HeroObjects {
             gy,
             lerp(45, -90, 1 - q),
             90,
-            q * 0.85 * this.alpha,
+            q * 0.85 * alpha,
           );
         }
       });
@@ -795,18 +799,18 @@ export class HeroObjects {
 
           // Fundo opaco da célula: as estrelas ficam atrás do objeto
           ctx.fillStyle = "#000";
-          ctx.globalAlpha = this.alpha;
+          ctx.globalAlpha = alpha;
           ctx.fillRect(i * cw, j * ch, cw + 0.5, ch + 0.5);
 
-          let alpha = (0.25 + bright * 0.75) * this.alpha;
-          if (object.overText) alpha *= 0.35;
+          let opacity = (0.25 + bright * 0.75) * alpha;
+          if (object.overText) opacity *= 0.35;
           put(
             Math.max(1, Math.round(bright * (ASCII_RAMP.length - 1))),
             i * cw,
             j * ch,
             hue,
             saturation,
-            alpha,
+            opacity,
           );
         }
       }

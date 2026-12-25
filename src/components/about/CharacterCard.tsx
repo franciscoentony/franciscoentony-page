@@ -13,6 +13,7 @@ export default function CharacterCard() {
       className="mx-auto aspect-5/7 w-[min(380px,100%)]"
       innerClassName="flex flex-col p-gutter"
       onActiveChange={setActive}
+      inspect={false}
     >
       {/* Rótulos em sans e caixa normal (item 6); os números seguem em Doto */}
       <div className="flex items-baseline justify-between text-xs text-secondary">

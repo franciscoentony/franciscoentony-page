@@ -68,6 +68,11 @@ export const navbar = {
 
 const age = new Date().getFullYear() - 2006;
 
+// Abertura: frase antes da viagem pelas estrelas
+export const intro = {
+  title: "Vamos começar uma viagem",
+};
+
 export const hero = {
   eyebrow: "Francisco Entony · Engenheiro de Software",
   title: {

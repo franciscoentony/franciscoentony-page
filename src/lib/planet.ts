@@ -23,6 +23,8 @@ export interface PlanetOptions {
   hueBands?: number;
   /** Fator do tamanho da célula: 1 no Alto, 1.3 no Médio. */
   cellScale?: number;
+  /** Chegada da abertura: 0 = um ponto no fundo, 1 = no lugar (padrão). */
+  arrival?: number;
 }
 
 /**
@@ -110,7 +112,7 @@ export function drawPlanet(
   progress: number,
   pointer: PointerPosition,
   light: PlanetLight,
-  { hueBands = 6, cellScale = 1, dpr }: PlanetOptions = {},
+  { hueBands = 6, cellScale = 1, dpr, arrival = 1 }: PlanetOptions = {},
 ): PlanetScene {
   ctx.clearRect(0, 0, width, height);
 
@@ -128,7 +130,13 @@ export function drawPlanet(
     clamp((progress - UNIVERSE.dissolveStart) / (1 - UNIVERSE.dissolveStart)),
   );
 
-  const position = getPlanetPosition(progress, width, height);
+  const target = getPlanetPosition(progress, width, height);
+  // Na abertura, ele vem inteiro do centro da tela, crescendo até o lugar
+  const position = {
+    cx: lerp(width / 2, target.cx, arrival),
+    cy: lerp(height / 2, target.cy, arrival),
+    radius: target.radius * lerp(0.03, 1, arrival ** 1.6),
+  };
   const R = position.radius * (1 + dissolve * 0.5);
   const { cx, cy } = position;
 

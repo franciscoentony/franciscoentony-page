@@ -7,6 +7,7 @@ import { usePointer } from "../../hooks/usePointer";
 import { resolveAssetPath } from "../../utils/resolvePath";
 import { HeroObjects } from "../../lib/heroObjects";
 import type { HeroObjectsLink } from "../../lib/heroObjectsLink";
+import { planetArrival } from "../../lib/intro";
 import { drawPlanet, type PlanetLight } from "../../lib/planet";
 import { useQuality } from "../../hooks/useQuality";
 
@@ -79,7 +80,11 @@ function PlanetCanvasInner({ progressRef, objects }: PlanetCanvasProps) {
       progress,
       pointer.current,
       light.current,
-      { hueBands: settings.hueBands, cellScale: settings.cellScale },
+      {
+        hueBands: settings.hueBands,
+        cellScale: settings.cellScale,
+        arrival: isStatic ? 1 : planetArrival.value,
+      },
     );
 
     // Objetos do hero na página (sem worker): mesma simulação do worker
@@ -91,6 +96,7 @@ function PlanetCanvasInner({ progressRef, objects }: PlanetCanvasProps) {
       height,
       time,
       progress,
+      arrival: isStatic ? 1 : planetArrival.value,
       hueBands: settings.hueBands,
       ...extra,
     };
@@ -114,6 +120,7 @@ function PlanetCanvasInner({ progressRef, objects }: PlanetCanvasProps) {
         return {
           ...frame,
           progress,
+          arrival: frame.isStatic ? 1 : planetArrival.value,
           pointer: { ...pointer.current },
           hueBands: settings.hueBands,
           cellScale: settings.cellScale,

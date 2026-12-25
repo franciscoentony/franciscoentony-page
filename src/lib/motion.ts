@@ -57,7 +57,7 @@ export const REVEAL = {
 // ---------- Entrada "doom" (tremor + troca de violeta para verde) ----------
 
 export const DOOM = {
-  delay: 1000, // ms depois de entrar na página
+  delay: 0, // ms depois de o planeta chegar (fim da abertura)
   shakeDuration: 2000, // ms
   shakePeak: 0.5, // em que ponto do tremor (0 a 1) a força é máxima
   blinkStart: 800, // ms depois do começo do tremor: pisca no ápice
@@ -117,6 +117,23 @@ export function createShake(width: number) {
   };
 }
 
+// ---------- Abertura: viagem pelas estrelas ----------
+
+export const INTRO_WARP = {
+  titleDuration: 3200, // ms com a frase na tela, antes de partir
+  duration: 3200, // ms de viagem até as estrelas pararem
+  planetAt: 1300, // ms de viagem em que o planeta aparece lá no fundo
+  planetDuration: 3000, // ms até ele chegar ao lugar
+  revealAt: 3300, // ms de viagem em que o texto e o menu começam a surgir
+  revealDuration: 1800,
+  areaPerStar: 3200, // 1 estrela a cada 3200px² de tela
+  minSpeed: 0.06, // profundidade por segundo, parado na frase
+  maxSpeed: 1.2,
+  accelerateUntil: 0.55, // fração da viagem em que chega à velocidade máxima
+  brakeFrom: 0.6, // fração em que começa a frear
+  trail: 0.09, // segundos de rastro
+};
+
 // ---------- Navbar ----------
 
 export const NAVBAR = {
@@ -137,6 +154,7 @@ export const STARS = {
   wrapScreens: 3, // as estrelas ocupam 3 alturas de tela
   parallax: 0.35, // quanto a rolagem move cada camada
   mouseShift: -12, // deslocamento em x pelo mouse (px)
+  approachDepth: 0.55, // força do parallax na chegada ao planeta (0 a 1)
   sizeBase: 0.7,
   sizeDepth: 1.9,
   haloDepth: 0.6, // estrelas mais próximas que isso ganham halo

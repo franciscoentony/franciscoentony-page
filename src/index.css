@@ -334,6 +334,28 @@
   --breakpoint-tab: 53.75rem;
 
   /* Animações */
+  /* Frase da abertura, no tom de cartela de filme: fina, espaçada, calma */
+  --text-warp-title: clamp(13px, 1.3vw, 18px);
+  --text-warp-title--line-height: 2;
+  --text-warp-title--letter-spacing: 0.5em;
+  --text-warp-title--font-weight: 300;
+  --animate-intro-title: intro-title 3.2s ease-in-out both;
+
+  @keyframes intro-title {
+    0% {
+      opacity: 0;
+      scale: 0.97;
+    }
+    30%,
+    72% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.04;
+    }
+  }
+
   --animate-grain: grain 1.2s steps(4) infinite;
   --animate-drip: drip 2s var(--ease-smooth) infinite;
 
@@ -876,6 +898,39 @@ html.has-custom-cursor * {
   cursor: none !important;
 }
 
+/* ---------- Barra de rolagem: só o indicador, cinza ---------- */
+/* Reserva o espaço mesmo sem rolagem (a abertura trava a página): sem isso o
+   site andaria para o lado quando a barra aparece */
+html {
+  scrollbar-gutter: stable;
+}
+html::-webkit-scrollbar {
+  width: 10px;
+}
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-button {
+  display: none;
+}
+html::-webkit-scrollbar-thumb {
+  background: var(--color-kicker);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-secondary);
+}
+/* Firefox (não tem ::-webkit-scrollbar). Fica separado porque, no Chrome,
+   scrollbar-color desligaria o estilo acima */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-kicker) transparent;
+  }
+}
+
 /* ---------- Tema doom (lib/theme.ts): o violeta vira verde ---------- */
 html[data-theme="off"] {
   --color-accent: var(--color-off);
@@ -980,6 +1035,24 @@ html[data-theme="doom"][data-blinking] :is(header, main, footer) {
 /* Durante as piscadas, nada de transição: ela borraria os 60ms */
 html[data-blinking] :is(header, main, footer) * {
   transition: none !important;
+}
+
+/* Abertura (IntroWarp): o texto e o menu ficam escondidos até o fim da
+   viagem; o planeta e as estrelas de fundo ("hold"), até o planeta aparecer */
+html[data-intro]
+  :is(
+    header,
+    footer,
+    #universe .text-trigger,
+    [data-intro-late],
+    main > :not(#universe)
+  ),
+html[data-intro="hold"] canvas[data-shake],
+html[data-intro="hold"] #universe canvas {
+  opacity: 0;
+}
+canvas[data-shake] {
+  transition: opacity 1.5s var(--ease-smooth);
 }
 
 /* ---------- Entrada da página: tudo surge esmaecendo ---------- */

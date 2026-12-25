@@ -6,6 +6,7 @@ import {
 import { usePointer } from "../../hooks/usePointer";
 import { useQuality } from "../../hooks/useQuality";
 import { ASCII_FRAME_INTERVAL, warpState } from "../../lib/motion";
+import { planetArrival } from "../../lib/intro";
 import { drawStars, type StarsState } from "../../lib/stars";
 import { createSmoothedValue } from "../../lib/smoothing";
 
@@ -55,6 +56,7 @@ function StarfieldCanvas() {
       scrollY: isStatic ? window.scrollY : smoothScroll.current,
       pointerNx: pointer.current.nx,
       warpValue: warpState.value,
+      approach: isStatic ? 1 : planetArrival.value,
       settings,
     });
   }
@@ -70,6 +72,7 @@ function StarfieldCanvas() {
         scrollY: frame.isStatic ? window.scrollY : smoothScroll.current,
         pointerNx: pointer.current.nx,
         warpValue: warpState.value,
+        approach: frame.isStatic ? 1 : planetArrival.value,
         settings: {
           areaPerStar: settings.areaPerStar,
           starDetails: settings.starDetails,

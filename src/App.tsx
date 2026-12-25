@@ -7,6 +7,7 @@ import ScrollToHash from "./components/ScrollToHash";
 import Starfield from "./components/layers/Starfield";
 import Grain from "./components/layers/Grain";
 import DoomEntrance from "./components/layers/DoomEntrance";
+import IntroWarp from "./components/layers/IntroWarp";
 import { QualityProvider } from "./components/QualityProvider";
 import CustomCursor from "./components/layers/CustomCursor";
 
@@ -22,6 +23,7 @@ export default function App() {
         <Grain />
         <CustomCursor />
         <DoomEntrance />
+        <IntroWarp />
 
         <Routes>
           <Route path="/" element={<Home />} />

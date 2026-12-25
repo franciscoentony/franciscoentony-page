@@ -1,32 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useQuality } from "../../hooks/useQuality";
+import { isIntroDone, subscribeIntro } from "../../lib/intro";
 import { DOOM, createShake } from "../../lib/motion";
+import { findPieces } from "../../lib/pieces";
 import { getThemeKey, setTheme, type Theme } from "../../lib/theme";
 
-/** As peças que balançam, cada uma por si. */
-const SHAKABLE = [
-  "[data-shake]",
-  "header :is(a, button)",
-  "main :is(h1, h2, h3, p, li, a, button, img, canvas)",
-  "footer :is(p, a)",
-].join(",");
-
 /**
- * Só as peças mais internas (um bloco com peças dentro não treme junto, senão
- * viraria um bloco só) e só as que estão na tela.
- */
-function findShakable() {
-  return Array.from(document.querySelectorAll(SHAKABLE)).flatMap((element) => {
-    if (element.querySelector(SHAKABLE)) return [];
-    const rect = element.getBoundingClientRect();
-    const onScreen =
-      rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
-    return onScreen ? [{ element, width: rect.width }] : [];
-  });
-}
-
-/**
- * A "tomada de controle": 1s depois da entrada, a página treme e o violeta
+ * A "tomada de controle": quando a abertura chega ao planeta, a página treme e o violeta
  * apaga em cinza e "liga"
  * em verde, piscando. Acontece uma vez por carregamento. Com
  * reduced motion, a cor muda direto,
@@ -35,8 +15,11 @@ function findShakable() {
 export default function DoomEntrance() {
   const reducedMotion = useQuality().motion === "reduced";
 
+  // Começa quando o planeta chega ao lugar
+  const arrived = useSyncExternalStore(subscribeIntro, isIntroDone);
+
   useEffect(() => {
-    if (getThemeKey() === "doom:1") return;
+    if (!arrived || getThemeKey() === "doom:1") return;
     const blinkTimers: number[] = [];
 
     /** Apaga, falha em verde algumas vezes e, na última, liga em fade. */
@@ -73,8 +56,8 @@ export default function DoomEntrance() {
         return;
       }
       // Web Animations: não briga com o fade de entrada (animation do CSS)
-      findShakable().forEach(({ element, width }) => {
-        const { keyframes, options } = createShake(width);
+      findPieces().forEach(({ element, rect }) => {
+        const { keyframes, options } = createShake(rect.width);
         element.animate(keyframes, options);
       });
       powerOn();
@@ -85,7 +68,7 @@ export default function DoomEntrance() {
       blinkTimers.forEach((timer) => window.clearTimeout(timer));
       delete document.documentElement.dataset.blinking;
     };
-  }, [reducedMotion]);
+  }, [arrived, reducedMotion]);
 
   return null;
 }

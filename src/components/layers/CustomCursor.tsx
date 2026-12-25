@@ -7,6 +7,7 @@ import {
 import { usePointer } from "../../hooks/usePointer";
 import { useQuality } from "../../hooks/useQuality";
 import { CURSOR, afterNextPaint } from "../../lib/motion";
+import { themeHue, themeLightness, themeSaturation } from "../../lib/theme";
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
@@ -353,7 +354,7 @@ function CursorLayer() {
             ? FLAME_GLYPHS[1]
             : FLAME_GLYPHS[2];
       ctx.font = `500 ${p.size}px "Geist Mono", monospace`;
-      ctx.fillStyle = `hsla(${hue},95%,${70 + p.life * 20}%,${p.life})`;
+      ctx.fillStyle = `hsla(${p.life > 0.75 ? hue : themeHue(hue)},${p.life > 0.75 ? 95 : themeSaturation(95)}%,${p.life > 0.75 ? 70 + p.life * 20 : themeLightness(70 + p.life * 20)}%,${p.life})`;
       ctx.fillText(p.glyph ?? glyphs[p.variant], p.x, p.y);
     }
     if (list.length > settings.cursorMaxParticles) {

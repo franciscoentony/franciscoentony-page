@@ -83,6 +83,7 @@ function StarfieldCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      data-shake
       className="pointer-events-none fixed inset-0 -z-10 size-full"
     />
   );

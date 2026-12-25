@@ -54,6 +54,69 @@ export const REVEAL = {
   stepDelay: 80, // ms entre .d1, .d2, .d3, .d4
 };
 
+// ---------- Entrada "doom" (tremor + troca de violeta para verde) ----------
+
+export const DOOM = {
+  delay: 1000, // ms depois de entrar na página
+  shakeDuration: 2000, // ms
+  shakePeak: 0.5, // em que ponto do tremor (0 a 1) a força é máxima
+  blinkStart: 800, // ms depois do começo do tremor: pisca no ápice
+  // O violeta apaga (cinza), o verde pisca 3 vezes, rápido, e fica. Não passe de 3 piscadas
+  // (WCAG 2.3.1: risco para quem tem fotossensibilidade)
+  blinks: 3,
+  blinkOn: 60, // ms em verde
+  blinkOff: 70, // ms apagado, em cinza
+  fadeDuration: 900, // ms do fade final, do cinza ao verde
+  fadeSteps: 15,
+};
+
+/** Força do tremor em t (0 a 1): cresce devagar, chega no ápice e some. */
+function shakeEnvelope(t: number): number {
+  const peak = DOOM.shakePeak;
+  if (t <= peak) return smoothstep(t / peak) ** 1.6;
+  return (1 - smoothstep((t - peak) / (1 - peak))) ** 1.3;
+}
+
+const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+/**
+ * Tremor de UM elemento: uma oscilação que segue o shakeEnvelope, com
+ * direção, força e ritmo sorteados. Assim todos balançam ao mesmo tempo, mas cada
+ * um do seu jeito. Elementos largos giram menos (a ponta andaria demais).
+ */
+export function createShake(width: number) {
+  const steps = 100;
+  const x = between(4, 8) * (Math.random() < 0.5 ? -1 : 1);
+  const y = between(2, 5) * (Math.random() < 0.5 ? -1 : 1);
+  const tilt =
+    Math.min(3.5, 280 / Math.max(width, 1)) * (Math.random() < 0.5 ? -1 : 1);
+  // Pulso de tamanho: cresce e encolhe. Peças largas pulsam menos
+  const zoom =
+    Math.min(0.04, 10 / Math.max(width, 1)) * (Math.random() < 0.5 ? -1 : 1);
+  const turnsX = between(10, 14);
+  const turnsY = between(10, 15);
+
+  const keyframes = Array.from({ length: steps + 1 }, (_, index) => {
+    const t = index / steps;
+    const force = shakeEnvelope(t);
+    const wave = (turns: number) => Math.sin(t * turns * Math.PI * 2) * force;
+    return {
+      transform: `translate(${x * wave(turnsX)}px, ${y * wave(turnsY)}px) rotate(${tilt * wave(turnsX * 0.8)}deg) scale(${1 + zoom * wave(turnsY * 0.7)})`,
+    };
+  });
+
+  return {
+    keyframes,
+    options: {
+      // Quase a mesma duração em todos, para o ápice acontecer junto
+      duration: DOOM.shakeDuration + between(-60, 60),
+      delay: between(0, 40),
+      // Soma com o transform que o elemento já tiver
+      composite: "add" as const,
+    },
+  };
+}
+
 // ---------- Navbar ----------
 
 export const NAVBAR = {
@@ -113,6 +176,20 @@ export const UNIVERSE = {
     [1, 0.5, 0.42, 0.4],
   ],
   mobileRadiusScale: 1.25,
+  /**
+   * Eixo do planeta: [progresso, roll, elevação], em radianos. roll deita o
+   * anel para os lados; elevação inclina para a frente (0 = anel de perfil,
+   * negativo = visto de baixo, perto de 1 = visto de cima).
+   */
+  axis: [
+    [0, -0.22, 0.3],
+    [0.32, 0.5, 0.6],
+    [0.6, -0.6, -0.4],
+    // No 3º capítulo o texto fica embaixo: anel fino, para não passar por ele
+    [0.78, 0.15, 0.3],
+    [0.9, 0.2, 0.36],
+    [1, 0.45, 1.1],
+  ],
   dissolveStart: 0.88, // a partir daqui o planeta se desfaz
   warpStart: 0.9, // a partir daqui as estrelas viram "velocidade da luz"
   warpEnd: 0.995, // warp zera aqui

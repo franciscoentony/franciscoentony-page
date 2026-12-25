@@ -4,6 +4,7 @@
  */
 import type { Canvas2D } from "./asciiAtlas";
 import { STARS } from "./motion";
+import { themeRgb } from "./theme";
 
 export interface Star {
   x: number;
@@ -96,7 +97,7 @@ export function drawStars(ctx: Canvas2D, state: StarsState, frame: StarsFrame) {
     // Velocidade da luz: cada estrela vira uma linha saindo do centro da tela
     if (warp > 0.01) {
       const length = warp * star.z * 0.6;
-      ctx.strokeStyle = `rgba(${STARS.color}, ${alpha})`;
+      ctx.strokeStyle = `rgba(${themeRgb(STARS.color, "228, 245, 237")}, ${alpha})`;
       ctx.lineWidth = 0.6 + star.z * 1.8;
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -107,18 +108,18 @@ export function drawStars(ctx: Canvas2D, state: StarsState, frame: StarsFrame) {
 
     // Halo lavanda nas estrelas mais próximas
     if (settings.starDetails && star.z > STARS.haloDepth) {
-      ctx.fillStyle = `rgba(${STARS.haloColor}, ${0.12 * twinkle})`;
+      ctx.fillStyle = `rgba(${themeRgb(STARS.haloColor, "140, 210, 175")}, ${0.12 * twinkle})`;
       ctx.fillRect(x - size, y - size, size * 3, size * 3);
-      ctx.fillStyle = `rgba(${STARS.nearColor}, ${alpha})`;
+      ctx.fillStyle = `rgba(${themeRgb(STARS.nearColor, "236, 250, 243")}, ${alpha})`;
     } else {
-      ctx.fillStyle = `rgba(${STARS.color}, ${alpha})`;
+      ctx.fillStyle = `rgba(${themeRgb(STARS.color, "228, 245, 237")}, ${alpha})`;
     }
     ctx.fillRect(x, y, size, size);
 
     // Cruz de brilho
     if (settings.starDetails && star.hasSpark) {
       const length = 3 + 4 * twinkle;
-      ctx.fillStyle = `rgba(${STARS.sparkColor}, ${0.55 * twinkle})`;
+      ctx.fillStyle = `rgba(${themeRgb(STARS.sparkColor, "190, 235, 214")}, ${0.55 * twinkle})`;
       ctx.fillRect(x + size / 2 - 0.5, y - length, 1, length * 2 + size);
       ctx.fillRect(x - length, y + size / 2 - 0.5, length * 2 + size, 1);
     }

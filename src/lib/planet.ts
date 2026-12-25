@@ -9,6 +9,7 @@ import {
   getLevel,
   type Canvas2D,
 } from "./asciiAtlas";
+import { themeRgb } from "./theme";
 import type { PointerPosition } from "../hooks/usePointer";
 
 /** Números aleatórios fixos usados para espalhar os caracteres na dissolução. */
@@ -85,6 +86,22 @@ function getPlanetPosition(progress: number, width: number, height: number) {
   return { cx: width * x, cy: height * y, radius };
 }
 
+/** Inclinação do eixo para um certo progresso de scroll. */
+function getPlanetAxis(progress: number) {
+  const axis = UNIVERSE.axis;
+  let from = axis[0];
+  let to = axis[axis.length - 1];
+  for (let i = 0; i < axis.length - 1; i++) {
+    if (progress >= axis[i][0] && progress <= axis[i + 1][0]) {
+      from = axis[i];
+      to = axis[i + 1];
+      break;
+    }
+  }
+  const t = smoothstep(clamp((progress - from[0]) / (to[0] - from[0] || 1)));
+  return { roll: lerp(from[1], to[1], t), elevation: lerp(from[2], to[2], t) };
+}
+
 export function drawPlanet(
   ctx: Canvas2D,
   width: number,
@@ -115,11 +132,15 @@ export function drawPlanet(
   const R = position.radius * (1 + dissolve * 0.5);
   const { cx, cy } = position;
 
-  // Rotação e inclinação do anel (mouse muda um pouco)
+  // Rotação e eixo (o scroll vira o planeta; o mouse muda um pouco)
   const yaw = time * 0.00022 + progress * 5 + pointer.nx * 0.4;
-  const elevation = 0.3 + pointer.ny * 0.08;
-  const roll = -0.22 + pointer.nx * 0.05;
+  const axis = getPlanetAxis(progress);
+  const elevation = axis.elevation + pointer.ny * 0.08;
+  const roll = axis.roll + pointer.nx * 0.05;
   const sinElev = Math.sin(elevation);
+  // O anel divide por este valor: de perfil, não pode chegar a zero
+  const ringSin =
+    Math.abs(sinElev) < 0.04 ? (sinElev < 0 ? -0.04 : 0.04) : sinElev;
   const cosElev = Math.cos(elevation);
   const cosRoll = Math.cos(roll);
   const sinRoll = Math.sin(roll);
@@ -151,6 +172,15 @@ export function drawPlanet(
   // o resto da tela é vazio e não precisa ser calculado (A1b)
   const extent = R * 2.1;
 
+  // Fundo opaco: sem ele, as estrelas (no canvas de trás) aparecem pelos vãos
+  // entre os caracteres e parecem estar na frente do planeta
+  const solidity = (1 - dissolve) * (1 - dissolve);
+  ctx.fillStyle = "#000";
+  ctx.globalAlpha = solidity;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.99, 0, Math.PI * 2);
+  ctx.fill();
+
   drawAsciiGrid(ctx, atlas, {
     cols,
     rows,
@@ -172,12 +202,19 @@ export function drawPlanet(
       let sat = 80;
       let minLevel = 0;
 
+      // Ponto da tela visto pelo eixo do planeta (desfaz o roll)
+      const ux = px * cosRoll + py * sinRoll;
+      const uy = -px * sinRoll + py * cosRoll;
+
       // Esfera
       if (d2 < 1) {
         const pz = Math.sqrt(1 - d2);
-        const lx = px * cosYaw - pz * sinYaw;
-        const lz = px * sinYaw + pz * cosYaw;
-        const n = noise3(lx * 2.4, py * 2.4, lz * 2.4);
+        // Desfaz a elevação e gira: os continentes acompanham o eixo
+        const by = uy * cosElev - pz * sinElev;
+        const bz = uy * sinElev + pz * cosElev;
+        const lx = ux * cosYaw - bz * sinYaw;
+        const lz = ux * sinYaw + bz * cosYaw;
+        const n = noise3(lx * 2.4, by * 2.4, lz * 2.4);
         const land = smoothstep(clamp((n - 0.05) * 4));
         const diffuse = Math.max(0, px * Lx + py * Ly + pz * Lz);
         const rim = Math.pow(1 - pz, 2.5); // borda iridescente (fresnel)
@@ -195,9 +232,7 @@ export function drawPlanet(
       }
 
       // Anel
-      const ux = px * cosRoll + py * sinRoll;
-      const uy = -px * sinRoll + py * cosRoll;
-      const w = uy / sinElev;
+      const w = uy / ringSin;
       const ringRadius = Math.hypot(ux, w);
       const ringDepth = w * cosElev;
       const ringInFront = !hasChar || ringDepth > depth;
@@ -217,6 +252,9 @@ export function drawPlanet(
           sat = 75;
           minLevel = 1; // o anel nunca vira espaço
           hasChar = true;
+          // O anel também tapa as estrelas (o vão entre as faixas, não)
+          ctx.globalAlpha = solidity;
+          ctx.fillRect(i * cellWidth, j * cellHeight, cellWidth, cellHeight);
         }
       }
 
@@ -242,7 +280,10 @@ export function drawPlanet(
 
   // Brilho suave em volta
   const glow = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.2);
-  glow.addColorStop(0, `rgba(139,108,255,${0.16 * (1 - dissolve)})`);
+  glow.addColorStop(
+    0,
+    `rgba(${themeRgb("139,108,255", "51,163,126")},${0.16 * (1 - dissolve)})`,
+  );
   glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.globalCompositeOperation = "lighter";
   ctx.fillStyle = glow;

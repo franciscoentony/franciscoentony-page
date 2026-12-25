@@ -52,21 +52,24 @@ function HeroCopy({ ctaRef }: { ctaRef?: RefObject<HTMLDivElement | null> }) {
           relative z-3: o h1 e os CTAs ficam acima das áreas de pegar */}
       <h1
         data-hero-text
-        className="pointer-events-auto relative z-3 mx-auto text-h1 max-[400px]:text-h1-compact tab:max-w-[14ch]"
+        className="enter pointer-events-auto relative z-3 mx-auto text-h1 max-[400px]:text-h1-compact tab:max-w-[14ch]"
       >
         <GradientText title={hero.title} />
       </h1>
       <div
         ref={ctaRef}
         data-hero-cta
-        className="pointer-events-auto relative z-3 mt-6.5 flex items-center justify-center gap-3.5"
+        className="enter [--enter-delay:250ms] pointer-events-auto relative z-3 mt-6.5 flex items-center justify-center gap-3.5"
       >
         <Button to={`/#${sectionIds.projects}`}>{hero.primaryCta}</Button>
         <Button variant="link" to={`/#${sectionIds.contact}`}>
           {hero.secondaryCta}
         </Button>
       </div>
-      <p data-hero-text className="mt-5.5 text-caption text-secondary">
+      <p
+        data-hero-text
+        className="enter [--enter-delay:450ms] mt-5.5 text-caption text-secondary"
+      >
         {hero.eyebrow}
       </p>
     </>
@@ -245,7 +248,7 @@ function UniverseAnimated() {
           ref={hintRef}
           aria-hidden="true"
           data-on="true"
-          className="transition-opacity duration-700 data-[on=false]:opacity-0 absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 text-xs text-secondary text-shadow-hint"
+          className="enter [--enter-delay:700ms] transition-opacity duration-700 data-[on=false]:opacity-0 absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2.5 text-xs text-secondary text-shadow-hint"
         >
           {hero.scrollHint}
           <span className="h-9 w-px animate-drip bg-linear-to-b from-secondary to-transparent" />

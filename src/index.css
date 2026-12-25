@@ -105,6 +105,10 @@
   --color-kicker: #6e6e73; /* 1º tom das manchetes (a palavra do jogo, adendo v4) */
   --color-accent: #8b6cff; /* violeta */
   --color-accent-soft: #c9bcff; /* lavanda: links */
+  --color-off: #3a3a3e; /* "desligado": as piscadas antes do verde */
+  --color-off-soft: #5c5c61;
+  --color-doom: #33a37e; /* verde que toma o lugar do violeta */
+  --color-doom-soft: #ade2d0; /* links no tema doom */
   --color-gold: #ffd25e; /* dourado: logo, checkpoints, raridade */
   --color-void: #050508; /* fundo da moldura da foto */
   --color-code: #0c0c10; /* fundo da linha do git clone */
@@ -133,7 +137,8 @@
   /* Sombras de texto */
   --text-shadow-chapter: 0 0 40px #000000, 0 0 80px #000000;
   --text-shadow-glow-gold: 0 0 18px rgba(255, 210, 94, 0.6);
-  --text-shadow-glow-accent: 0 0 18px rgba(139, 108, 255, 0.55); /* o "F." do logo */
+  --text-shadow-glow-accent: 0 0 18px
+    color-mix(in srgb, var(--color-accent) 55%, transparent); /* o "F." do logo */
   --text-shadow-hint:
     0 0 12px #000, 0 0 24px #000; /* dica de scroll sobre o planeta */
 
@@ -304,10 +309,12 @@
   --shadow-glow-gold-lg: 0 0 16px var(--color-gold); /* checkpoint ativo */
 
   /* Brilhos do cursor foguete (filter: drop-shadow; vale para SVG) */
-  --drop-shadow-rocket: 0 0 6px rgba(201, 188, 255, 0.45); /* lavanda */
+  --drop-shadow-rocket: 0 0 6px
+    color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
   --drop-shadow-glow-gold: 0 0 6px var(--color-gold); /* escotilha em links */
   --shadow-card: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
-  --shadow-card-active: 0 40px 120px -30px rgba(139, 108, 255, 0.45);
+  --shadow-card-active: 0 40px 120px -30px
+    color-mix(in srgb, var(--color-accent) 45%, transparent);
 
   /* Espaçamentos */
   --spacing-section: clamp(110px, 16vh, 180px); /* py-section */
@@ -365,7 +372,7 @@
 @utility text-gradient {
   background: linear-gradient(
     100deg,
-    #ffffff 0%,
+    var(--title-white, #ffffff) 0%,
     var(--color-accent-soft) 45%,
     var(--color-accent) 100%
   );
@@ -428,7 +435,7 @@
       120% 90% at 50% 45%,
       var(--color-accent-soft),
       var(--color-accent) 55%,
-      rgb(139 108 255 / 0.4)
+      color-mix(in srgb, var(--color-accent) 40%, transparent)
     );
     mask: var(--skeleton-mask) 0 0 / 320px 192px repeat;
     transition:
@@ -657,7 +664,11 @@
     color: var(--color-paper);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgb(201 188 255 / 0.5);
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--color-accent-soft) 50%,
+      transparent
+    );
     text-underline-offset: 0.22em;
     transition: text-decoration-color 300ms var(--ease-page);
   }
@@ -863,6 +874,132 @@
 html.has-custom-cursor,
 html.has-custom-cursor * {
   cursor: none !important;
+}
+
+/* ---------- Tema doom (lib/theme.ts): o violeta vira verde ---------- */
+html[data-theme="off"] {
+  --color-accent: var(--color-off);
+  --color-accent-soft: var(--color-off-soft);
+  --color-holo-from: #141416;
+  --color-holo-to: #0a0a0b;
+}
+html[data-theme="doom"] {
+  /* --power (lib/theme.ts) vai de 0 a 1 no fade final */
+  --color-accent: color-mix(
+    in srgb,
+    var(--color-doom) calc(var(--power, 1) * 100%),
+    var(--color-off)
+  );
+  --color-accent-soft: color-mix(
+    in srgb,
+    var(--color-doom-soft) calc(var(--power, 1) * 100%),
+    var(--color-off-soft)
+  );
+  --color-holo-from: #101c17;
+  --color-holo-to: #09100d;
+  --color-cursor-fill: rgba(6, 20, 16, 0.25);
+}
+/* Branco sobre o verde não passa no contraste: seleção com texto preto */
+html[data-theme="doom"] ::selection {
+  color: var(--color-ink);
+}
+
+/* Brancos do título (começo e início do gradiente): piscam junto e voltam
+   para o branco. --title-ink é o branco que acompanha o tema; os verdes das
+   piscadas vêm primeiro e o fade usa o --power */
+html[data-theme="off"] {
+  --title-ink: var(--color-off);
+}
+html[data-theme="doom"] {
+  --title-ink: color-mix(
+    in srgb,
+    var(--color-paper) calc(var(--power, 1) * 100%),
+    var(--color-off)
+  );
+}
+html[data-theme="doom"][data-blinking] {
+  --title-ink: var(--color-doom);
+}
+html[data-theme] {
+  --title-white: var(--title-ink);
+}
+[data-power-word] {
+  color: var(--title-ink, inherit);
+}
+
+/* Os demais textos, botões e trilhas também piscam: os tokens neutros
+   apagam, ficam verdes e voltam à cor original no fade. As cópias -base
+   guardam o valor original (evitam referência circular) */
+:root {
+  --paper-base: var(--color-paper);
+  --secondary-base: var(--color-secondary);
+  --nav-base: var(--color-nav);
+  --trail-base: var(--color-trail);
+  --trail-strong-base: var(--color-trail-strong);
+}
+html[data-theme="off"] :is(header, main, footer) {
+  --color-paper: var(--color-off);
+  --color-secondary: var(--color-off);
+  --color-nav: var(--color-off);
+  --color-trail: var(--color-off);
+  --color-trail-strong: var(--color-off);
+  color: var(--color-paper);
+}
+html[data-theme="doom"] :is(header, main, footer) {
+  --on: calc(var(--power, 1) * 100%);
+  --color-paper: color-mix(
+    in srgb,
+    var(--paper-base) var(--on),
+    var(--color-off)
+  );
+  --color-secondary: color-mix(
+    in srgb,
+    var(--secondary-base) var(--on),
+    var(--color-off)
+  );
+  --color-nav: color-mix(in srgb, var(--nav-base) var(--on), var(--color-off));
+  --color-trail: color-mix(
+    in srgb,
+    var(--trail-base) var(--on),
+    var(--color-off)
+  );
+  --color-trail-strong: color-mix(
+    in srgb,
+    var(--trail-strong-base) var(--on),
+    var(--color-off)
+  );
+  color: var(--color-paper);
+}
+html[data-theme="doom"][data-blinking] :is(header, main, footer) {
+  --color-paper: var(--color-doom);
+  --color-secondary: var(--color-doom);
+  --color-nav: var(--color-doom);
+  --color-trail: var(--color-doom);
+  --color-trail-strong: var(--color-doom);
+}
+/* Durante as piscadas, nada de transição: ela borraria os 60ms */
+html[data-blinking] :is(header, main, footer) * {
+  transition: none !important;
+}
+
+/* ---------- Entrada da página: tudo surge esmaecendo ---------- */
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+
+:is(header, main, footer):not(main *),
+.enter {
+  animation: enter 900ms var(--ease-smooth) var(--enter-delay, 0ms) backwards;
+}
+
+/* Canvases (useCanvasAnimation): aparecem no primeiro desenho */
+canvas[data-enter] {
+  transition: opacity 1.2s var(--ease-smooth);
+}
+canvas[data-enter="wait"] {
+  opacity: 0;
 }
 
 /*

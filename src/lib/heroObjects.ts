@@ -793,6 +793,11 @@ export class HeroObjects {
             hue = hueBase + rim * 80 - 30;
           }
 
+          // Fundo opaco da célula: as estrelas ficam atrás do objeto
+          ctx.fillStyle = "#000";
+          ctx.globalAlpha = this.alpha;
+          ctx.fillRect(i * cw, j * ch, cw + 0.5, ch + 0.5);
+
           let alpha = (0.25 + bright * 0.75) * this.alpha;
           if (object.overText) alpha *= 0.35;
           put(

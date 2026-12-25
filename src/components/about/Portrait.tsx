@@ -198,7 +198,7 @@ export default function Portrait({ cardActive }: PortraitProps) {
   return (
     <div
       ref={boxRef}
-      className="relative my-4 flex-1 overflow-hidden rounded-portrait bg-void"
+      className="relative my-4 flex-1 overflow-hidden rounded-portrait bg-void select-none [-webkit-touch-callout:none]"
     >
       <canvas
         ref={canvasRef}
@@ -211,6 +211,7 @@ export default function Portrait({ cardActive }: PortraitProps) {
         <img
           src={PHOTO_JPG}
           alt={player.card.photoAlt}
+          draggable={false}
           width={760}
           height={1351}
           className={`absolute inset-0 size-full object-cover object-[center_25%] brightness-96 contrast-104 saturate-92 [transition:opacity_1.4s_var(--ease-smooth),scale_1.6s_var(--ease-smooth)] ${

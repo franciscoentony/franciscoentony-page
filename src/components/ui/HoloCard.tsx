@@ -10,6 +10,8 @@ interface HoloCardProps {
   innerClassName?: string;
   /** Avisa quando o mouse entra (true) ou sai (false) do card. */
   onActiveChange?: (active: boolean) => void;
+  /** Mostra o anel "Inspecionar" do cursor sobre o card (padrão: sim). */
+  inspect?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export default function HoloCard({
   className = "",
   innerClassName = "",
   onActiveChange,
+  inspect = true,
 }: HoloCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -77,7 +80,7 @@ export default function HoloCard({
   return (
     <div
       ref={cardRef}
-      data-cursor="holo"
+      data-cursor={inspect ? "holo" : undefined}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={`perspective-[900px] ${className}`}

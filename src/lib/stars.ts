@@ -34,6 +34,8 @@ export interface StarsFrame {
   pointerNx: number;
   /** Intensidade do warp (0 = desligado). */
   warpValue: number;
+  /** Chegada da abertura: 0 = planeta longe, 1 = no lugar (parallax). */
+  approach: number;
   settings: { areaPerStar: number; starDetails: boolean; warp: boolean };
 }
 
@@ -63,6 +65,7 @@ export function drawStars(ctx: Canvas2D, state: StarsState, frame: StarsFrame) {
     scrollY,
     pointerNx,
     warpValue,
+    approach,
     settings,
   } = frame;
 
@@ -82,17 +85,26 @@ export function drawStars(ctx: Canvas2D, state: StarsState, frame: StarsFrame) {
   for (const star of state.stars) {
     // Parallax vertical com "volta" (wrap) a cada 3 alturas de tela
     const shiftedY = star.y - scrollY * star.z * STARS.parallax;
-    const y = (((shiftedY % totalHeight) + totalHeight) % totalHeight) - height;
-    if (y < -10 || y > height + 10) continue;
+    const restY =
+      (((shiftedY % totalHeight) + totalHeight) % totalHeight) - height;
+    if (restY < -10 || restY > height + 10) continue;
+    const restX = star.x + pointerNx * STARS.mouseShift * star.z;
 
-    const x = star.x + pointerNx * STARS.mouseShift * star.z;
+    // Parallax da chegada: ao avançar, as estrelas se abrem a partir do
+    // centro, e as próximas (z alto) bem mais que as distantes
+    const spread = 1 - (1 - approach) * star.z * STARS.approachDepth;
+    const x = width / 2 + (restX - width / 2) * spread;
+    const y = height / 2 + (restY - height / 2) * spread;
 
     // Cintilação (desligada com reduced motion)
     const twinkle = isStatic
       ? 1
       : 0.7 + 0.3 * Math.sin(time * 0.002 + star.phase);
     const alpha = (0.35 + 0.6 * star.z) * twinkle;
-    const size = STARS.sizeBase + star.z * STARS.sizeDepth;
+    // As próximas também crescem enquanto a gente chega
+    const size =
+      STARS.sizeBase +
+      star.z * STARS.sizeDepth * (1 - (1 - approach) * STARS.approachDepth);
 
     // Velocidade da luz: cada estrela vira uma linha saindo do centro da tela
     if (warp > 0.01) {

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "dev": "bun run dev:react && bun run dev:hugo",
     "dev:react": "vite",
     "dev:hugo": "hugo -s blog-cms -d ../public/blog-data -w",
     "build:hugo": "hugo -s blog-cms -d ../public/blog-data",

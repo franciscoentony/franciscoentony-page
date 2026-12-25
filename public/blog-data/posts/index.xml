@@ -6,8 +6,22 @@
     <description>Recent content in Posts on Blog Data</description>
     <generator>Hugo</generator>
     <language>pt-br</language>
-    <lastBuildDate>Sat, 06 Jun 2026 10:00:00 -0300</lastBuildDate>
+    <lastBuildDate>Mon, 09 Nov 2026 12:42:55 -0300</lastBuildDate>
     <atom:link href="/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Redesign Com Agentes Claude Code</title>
+      <link>/posts/redesign-com-agentes-claude-code/</link>
+      <pubDate>Mon, 09 Nov 2026 12:42:55 -0300</pubDate>
+      <guid>/posts/redesign-com-agentes-claude-code/</guid>
+      <description>&lt;h2 id=&#34;eu-redesenhei-o-meu-site-utilizando-orquestra-de-sub-agêntes-claude-code-e-aprendi-sobre-a-criação-de-equipes-de-inteligência-artificial-se-comunicando-entre-si-para-a-divisão-de-tarefas-para-gerência-design-desenvolvimento-teste-e-revisão&#34;&gt;Eu redesenhei o meu site utilizando orquestra de sub-agêntes Claude Code e aprendi sobre a criação de equipes de Inteligência Artificial se comunicando entre si para a divisão de tarefas para Gerência, Design, Desenvolvimento, Teste e Revisão.&lt;/h2&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;Redesenhei o meu site utilizando orquestra de sub-agêntes Claude Code e aprendi sobre a criação de equipes de Inteligência Artificial se comunicando entre si para a divisão de tarefas para Gerência, Design, Desenvolvimento, Testes e Revisão. Ao final deste artigo, você poderá montar projetos escaláveis e bem estruturados extraindo o melhor resultado de cada agênte / sub-agênte de Inteligencia Artificial.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ensinei Engenharia de Software a 30 Alunos do IFRN e os Resultados Me Surpreenderam</title>
+      <link>/posts/ensinei-prog-30-alunos/</link>
+      <pubDate>Sat, 07 Nov 2026 13:15:04 -0300</pubDate>
+      <guid>/posts/ensinei-prog-30-alunos/</guid>
+      <description>&lt;p&gt;Como ensinei Engenharia de Software para adolescentes do interior e como isso impactou em suas decisões acadêmicas e profissionais para um futuro promissor na área da tecnologia.&lt;/p&gt;&#xA;&lt;h2 id=&#34;o-contexto&#34;&gt;O contexto&lt;/h2&gt;&#xA;&lt;p&gt;Com a quantidade de estimulos que os jovens recebem diariamente, tem se tornado cada vez mais difícil para os mesmos aprenderem utilizando metódologias de ensino não-adaptadas para o momento tecnologico atual, como o não-uso de modelos de inteligências artificiais (ChatGPT, Claude, Gemini&amp;hellip;) no auxílio acadêmico. Pensando nisso, apliquei um metódo baseada na forma que desenvolvi minhas habilidades técnicas de maneira autodidata e de forma estimulante para ensinar adolescentes a desenvolverem seu pensamento lógico computacional. Isso resultou significadamente em sua tomada de decisão para cursos de graduação voltados a Tecnologia da Informação.&lt;/p&gt;</description>
+    </item>
     <item>
       <title>Minha Estreia aos Palcos: Como Foi Palestrar no Google I/O Extended &#43; Build with AI 2026 – Natal</title>
       <link>/posts/palestra-google-io-extended-natal-2026/</link>

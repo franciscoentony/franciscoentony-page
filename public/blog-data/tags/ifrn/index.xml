@@ -6,8 +6,15 @@
     <description>Recent content in IFRN on Blog Data</description>
     <generator>Hugo</generator>
     <language>pt-br</language>
-    <lastBuildDate>Sat, 06 Jun 2026 10:00:00 -0300</lastBuildDate>
+    <lastBuildDate>Sat, 07 Nov 2026 13:15:04 -0300</lastBuildDate>
     <atom:link href="/tags/ifrn/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ensinei Engenharia de Software a 30 Alunos do IFRN e os Resultados Me Surpreenderam</title>
+      <link>/posts/ensinei-prog-30-alunos/</link>
+      <pubDate>Sat, 07 Nov 2026 13:15:04 -0300</pubDate>
+      <guid>/posts/ensinei-prog-30-alunos/</guid>
+      <description>&lt;p&gt;Como ensinei Engenharia de Software para adolescentes do interior e como isso impactou em suas decisões acadêmicas e profissionais para um futuro promissor na área da tecnologia.&lt;/p&gt;&#xA;&lt;h2 id=&#34;o-contexto&#34;&gt;O contexto&lt;/h2&gt;&#xA;&lt;p&gt;Com a quantidade de estimulos que os jovens recebem diariamente, tem se tornado cada vez mais difícil para os mesmos aprenderem utilizando metódologias de ensino não-adaptadas para o momento tecnologico atual, como o não-uso de modelos de inteligências artificiais (ChatGPT, Claude, Gemini&amp;hellip;) no auxílio acadêmico. Pensando nisso, apliquei um metódo baseada na forma que desenvolvi minhas habilidades técnicas de maneira autodidata e de forma estimulante para ensinar adolescentes a desenvolverem seu pensamento lógico computacional. Isso resultou significadamente em sua tomada de decisão para cursos de graduação voltados a Tecnologia da Informação.&lt;/p&gt;</description>
+    </item>
     <item>
       <title>Minha Estreia aos Palcos: Como Foi Palestrar no Google I/O Extended &#43; Build with AI 2026 – Natal</title>
       <link>/posts/palestra-google-io-extended-natal-2026/</link>

@@ -313,6 +313,8 @@ export function afterNextPaint(callback: () => void) {
 export const SCROLL_SMOOTHING = {
   /** Constante de tempo do amortecimento (ms): quanto maior, mais "macio". */
   tau: 140,
+  /** O mesmo, em telas de toque. */
+  touchTau: 50,
   /** Diferença abaixo da qual o valor exibido é considerado assentado. */
   epsilon: 0.0005,
 };

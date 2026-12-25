@@ -415,6 +415,8 @@
     transition:
       opacity 700ms var(--ease-smooth),
       translate 700ms var(--ease-smooth);
+    /* A camada já fica pronta: sem isso o celular engasga no começo */
+    will-change: opacity, translate;
   }
   & > * + * {
     transition-delay: 60ms;
@@ -425,6 +427,21 @@
   &[data-on="false"] > * {
     opacity: 0;
     translate: 0 var(--trigger-shift, 30px);
+  }
+  /* No celular, mais curto: acompanha o ritmo do dedo */
+  @media (width < 53.75rem) {
+    & > * {
+      transition-duration: 450ms;
+    }
+    & > * + * {
+      transition-delay: 40ms;
+    }
+    & > * + * + * {
+      transition-delay: 80ms;
+    }
+    &[data-on="false"] > * {
+      translate: 0 var(--trigger-shift, 16px);
+    }
   }
 }
 

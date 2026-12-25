@@ -4,6 +4,7 @@ import { useQuality } from "../../hooks/useQuality";
 import { useScrollWhileVisible } from "../../hooks/useScrollWhileVisible";
 import { createSmoothedValue, type SmoothedValue } from "../../lib/smoothing";
 import {
+  SCROLL_SMOOTHING,
   TEXT_TRIGGER,
   UNIVERSE,
   getScrollProgress,
@@ -212,7 +213,12 @@ function UniverseAnimated() {
       });
     }
 
-    const smooth = createSmoothedValue(apply);
+    // No toque a rolagem já é contínua: quase sem amortecimento
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const smooth = createSmoothedValue(
+      apply,
+      touch ? SCROLL_SMOOTHING.touchTau : SCROLL_SMOOTHING.tau,
+    );
     smoothRef.current = smooth;
     return () => {
       smooth.dispose();
@@ -263,7 +269,7 @@ function UniverseAnimated() {
               chapterRefs.current[index] = element;
             }}
             data-on="false"
-            className={`text-trigger pointer-events-none absolute text-shadow-chapter ${chapterPositions[index]}`}
+            className={`text-trigger pointer-events-none absolute text-shadow-chapter max-tab:text-shadow-hint ${chapterPositions[index]}`}
           >
             <ChapterCopy index={index} align={index < 2 ? "side" : "center"} />
           </div>

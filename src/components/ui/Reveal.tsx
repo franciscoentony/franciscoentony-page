@@ -27,8 +27,10 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,translate] [transition-duration:1s,1.1s] ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+      className={`transition-[opacity,translate] [transition-duration:1s,1.1s] max-tab:[transition-duration:500ms,500ms] ${
+        visible
+          ? "translate-y-0 opacity-100"
+          : "translate-y-8 opacity-0 max-tab:translate-y-4"
       } ${className}`}
       style={{ transitionDelay: `${delay * REVEAL.stepDelay}ms` }}
     >

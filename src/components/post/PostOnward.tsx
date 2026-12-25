@@ -8,6 +8,7 @@ import { resolveAssetPath, resolveContentHtml } from "../../lib/blog";
 import { watchMediaFrame } from "../../lib/mediaLoader";
 import { getPostPhoto } from "../../lib/postContent";
 import { decodeHtmlEntities } from "../../lib/text";
+import { useTheme } from "../../hooks/useTheme";
 
 /** Mouse de verdade (a lente não existe no toque). */
 const finePointer = () =>
@@ -23,6 +24,7 @@ function LensPhoto({ post }: { post: Post }) {
   const frameRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { quality, settings } = useQuality();
+  const theme = useTheme();
   const photo = getPostPhoto(
     post.cover ? resolveAssetPath(post.cover) : null,
     resolveContentHtml(post.content),
@@ -69,7 +71,7 @@ function LensPhoto({ post }: { post: Post }) {
       frame.removeEventListener("pointermove", handleMove);
       frame.removeEventListener("pointerleave", handleLeave);
     };
-  }, [quality, settings.hueBands, photo?.src]);
+  }, [quality, settings.hueBands, photo?.src, theme]);
 
   if (!photo) return null;
 

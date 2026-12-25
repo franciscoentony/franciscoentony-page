@@ -21,8 +21,20 @@ export function RichText({ parts }: { parts: TextPart[] }) {
 export function GradientText({ title }: { title: GradientTitle }) {
   return (
     <>
-      {title.start}
-      <span className="text-gradient">{title.gradient}</span>
+      {/* Palavras soltas: cada uma balança sozinha na entrada */}
+      {title.start.split(/(\s+)/).map((word, index) =>
+        word.trim() ? (
+          <span key={index} data-shake data-power-word className="inline-block">
+            {word}
+          </span>
+        ) : (
+          word
+        ),
+      )}
+      {/* O final fica inteiro para o gradiente não recomeçar a cada palavra */}
+      <span data-shake className="text-gradient inline-block">
+        {title.gradient}
+      </span>
     </>
   );
 }

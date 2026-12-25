@@ -7,6 +7,7 @@ import { useQuality } from "../../hooks/useQuality";
 import type { ShapeName } from "../../lib/asciiShapes";
 import { drawEmblem, NO_POINTER } from "../../lib/emblem";
 import { MAX_DPR } from "../../lib/motion";
+import { useTheme } from "../../hooks/useTheme";
 
 /** Mouse de verdade (a luz não existe no toque). */
 const finePointer = () =>
@@ -97,6 +98,7 @@ export function LiveEmblem({ shape, className = "" }: EmblemProps) {
  */
 export function StillEmblem({ shape, className = "" }: EmblemProps) {
   const { quality, settings } = useQuality();
+  const theme = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
   const ready = useRef(false);
@@ -169,7 +171,7 @@ export function StillEmblem({ shape, className = "" }: EmblemProps) {
       cancelAnimationFrame(frame.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, settings.cellScale, settings.hueBands]);
+  }, [shape, settings.cellScale, settings.hueBands, theme]);
 
   return (
     <canvas

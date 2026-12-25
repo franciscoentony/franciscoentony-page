@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { MAX_DPR } from "../lib/motion";
+import { getTheme, subscribeTheme } from "../lib/theme";
 import { subscribe } from "../lib/ticker";
 import type { WorkerKind } from "../workers/canvasWorker";
 import { useQuality } from "./useQuality";
@@ -106,6 +107,7 @@ interface CanvasAnimationOptions {
  * - só começa depois das fontes carregadas e do primeiro paint (D9);
  * - começa escalonado: 1 canvas por frame, e os fora da tela só quando
  *   chegam a ~1 tela de distância E o navegador está ocioso (BL1, A3);
+ * - surge com fade no primeiro desenho e redesenha quando o tema muda;
  * - desenha pelo ticker único (A2): fora da tela, cancela a inscrição e
  *   não agenda mais nenhum quadro (D9);
  * - no nível Baixo (e com reduced motion) desenha um único quadro parado (D8).
@@ -225,8 +227,24 @@ export function useCanvasAnimation(
         return;
       }
       if (!ctx) return;
-      return drawRef.current({ ctx, width, height, time, isStatic });
+      const result = drawRef.current({ ctx, width, height, time, isStatic });
+      reveal();
+      return result;
     }
+
+    // Fade de entrada: o canvas fica invisível até o primeiro desenho
+    // (atributo posto na mão, o React não mexe nele)
+    canvas.dataset.enter = "wait";
+    function reveal() {
+      if (canvas!.dataset.enter === "wait") canvas!.dataset.enter = "done";
+    }
+
+    // Tema novo: avisa o worker e refaz o quadro dos canvases parados
+    const unsubscribeTheme = subscribeTheme((theme, power) => {
+      if (worker && modeReady)
+        worker.postMessage({ type: "theme", theme, power });
+      if (started && isStatic) drawFrame(0);
+    });
 
     function tick(time: number) {
       if (time - lastDrawTime < frameInterval) return;
@@ -323,6 +341,7 @@ export function useCanvasAnimation(
 
         // O worker terminou um quadro: libera e manda o pendente, se houver
         if (event.data.type === "drawn") {
+          reveal();
           workerOptionsRef.current?.onDrawn?.(event.data);
           workerBusy = false;
           if (pendingTime !== null) {
@@ -345,6 +364,7 @@ export function useCanvasAnimation(
           { type: "init", canvas: offscreen, kind: options.kind },
           [offscreen],
         );
+        worker!.postMessage({ type: "theme", theme: getTheme(), power: 1 });
         modeReady = true;
         const activeWorker = worker!;
         workerOptionsRef.current?.onPost?.((message) =>
@@ -402,6 +422,7 @@ export function useCanvasAnimation(
 
     return () => {
       cancelled = true;
+      unsubscribeTheme();
       unsubscribe?.();
       window.removeEventListener("pointermove", wake);
       window.removeEventListener("pointerdown", wake);

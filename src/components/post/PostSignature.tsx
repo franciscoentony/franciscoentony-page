@@ -3,6 +3,7 @@ import { blog } from "../../content/ui";
 import { useQuality } from "../../hooks/useQuality";
 import { drawAsciiImage } from "../../lib/asciiImage";
 import { resolveAssetPath } from "../../utils/resolvePath";
+import { useTheme } from "../../hooks/useTheme";
 
 const AVATAR = resolveAssetPath("/home/avatar-entony.webp");
 
@@ -20,6 +21,7 @@ function joinTags(tags: string[]) {
 export default function PostSignature({ tags }: { tags: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { settings } = useQuality();
+  const theme = useTheme();
 
   useEffect(() => {
     let stopped = false;
@@ -39,7 +41,7 @@ export default function PostSignature({ tags }: { tags: string[] }) {
     return () => {
       stopped = true;
     };
-  }, [settings.hueBands]);
+  }, [settings.hueBands, theme]);
 
   return (
     <div className="mt-20 grid grid-cols-[auto_1fr] items-end gap-5">

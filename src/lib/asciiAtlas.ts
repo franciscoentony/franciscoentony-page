@@ -15,6 +15,12 @@
  * - alpha: NÃO entra no atlas, vai por globalAlpha em cada célula.
  */
 import { ASCII_RAMP, MAX_DPR, clamp } from "./motion";
+import {
+  getThemeKey,
+  themeHue,
+  themeLightness,
+  themeSaturation,
+} from "./theme";
 
 /** Contexto 2D de um canvas normal ou de um OffscreenCanvas (dentro do worker, A8). */
 export type Canvas2D =
@@ -101,6 +107,8 @@ export function getAsciiAtlas(options: AtlasOptions): AsciiAtlas {
   const dpr =
     options.dpr ?? Math.min(globalThis.devicePixelRatio || 1, MAX_DPR);
   const hueRange = options.hueRange ?? [HUE_MIN, HUE_MAX];
+  // Atlas com faixa própria (o dourado dos objetos) não muda com o tema
+  const themed = !options.hueRange;
   const key = [
     options.font,
     hueRange.join("-"),
@@ -111,6 +119,7 @@ export function getAsciiAtlas(options: AtlasOptions): AsciiAtlas {
       options.lightness(level / (ASCII_LEVELS - 1)).toFixed(1),
     ).join("/"),
     dpr,
+    themed ? getThemeKey() : "",
   ].join("|");
 
   const cached = cache.get(key);
@@ -146,7 +155,11 @@ export function getAsciiAtlas(options: AtlasOptions): AsciiAtlas {
 
       for (let level = 1; level < ASCII_LEVELS; level++) {
         const bright = level / (ASCII_LEVELS - 1);
-        ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${options.lightness(bright)}%)`;
+        const h = themed ? themeHue(hue) : hue;
+        const sat = themed ? themeSaturation(saturation) : saturation;
+        const base = options.lightness(bright);
+        const light = themed ? themeLightness(base) : base;
+        ctx.fillStyle = `hsl(${h}, ${sat}%, ${light}%)`;
         ctx.fillText(
           ASCII_RAMP[level],
           (level * sourceWidth) / dpr + 1,

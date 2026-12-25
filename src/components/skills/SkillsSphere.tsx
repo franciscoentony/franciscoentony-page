@@ -7,6 +7,7 @@ import {
 import { usePointer } from "../../hooks/usePointer";
 import { SPHERE, lerp } from "../../lib/motion";
 import { useQuality } from "../../hooks/useQuality";
+import { themeHue, themeLightness, themeSaturation } from "../../lib/theme";
 
 /** Posição de cada tag na superfície de uma esfera de raio 1 (distribuição de Fibonacci). */
 const tagPositions = skills.sphereTags.map((_, index) => {
@@ -190,7 +191,7 @@ export default function SkillsSphere() {
         ctx.fillStyle =
           tag.z > 0.55
             ? colors.current.paper
-            : `hsl(${255 + tag.sphereX * 30}, 70%, ${60 + tag.z * 15}%)`;
+            : `hsl(${themeHue(255 + tag.sphereX * 30)}, ${themeSaturation(70)}%, ${themeLightness(60 + tag.z * 15)}%)`;
         ctx.shadowBlur = 0;
       }
 

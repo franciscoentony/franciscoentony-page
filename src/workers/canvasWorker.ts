@@ -12,6 +12,7 @@
  *   init    → recebe o canvas transferido e o tipo ("stars" | "planet")
  *   resize  → novo tamanho do canvas
  *   frame   → desenha um quadro e responde "drawn"
+ *   theme   → tema atual (violeta ou doom)
  *   objects → ponteiro nos objetos do hero (grab/move/release/nudge)
  *
  * Objetos do hero (SPEC-HERO-OBJETOS): desenhados no mesmo canvas, logo
@@ -26,6 +27,7 @@ import {
   type TextBox,
 } from "../lib/heroObjects";
 import { drawPlanet, type PlanetLight } from "../lib/planet";
+import { setTheme } from "../lib/theme";
 import { drawStars, type StarsFrame, type StarsState } from "../lib/stars";
 
 export type WorkerKind = "stars" | "planet";
@@ -89,6 +91,11 @@ scope.onmessage = async (event: MessageEvent) => {
     canvas = message.canvas as OffscreenCanvas;
     kind = message.kind;
     ctx = canvas.getContext("2d");
+    return;
+  }
+
+  if (message.type === "theme") {
+    setTheme(message.theme, message.power);
     return;
   }
 
